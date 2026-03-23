@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 Lista de Presentes da Leandra 🎀</title>
+
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(to bottom, #fff8fb, #ffe6f2);
+  margin: 0;
+  padding: 20px;
+  color: #4a004a;
+}
+
+h1 {
+  text-align: center;
+  color: #b30086;
+  font-size: 2em;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  max-width: 700px;
+  margin: 20px auto;
+}
+
+li {
+  background: white;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.2s;
+}
+
+li:hover {
+  transform: scale(1.02);
+}
+
+button {
+  background: #b30086;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #7a005e;
+}
+
+button:disabled {
+  background: grey;
+  cursor: not-allowed;
+}
+
+.reservado {
+  color: green;
+  font-style: italic;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🎀 Lista de Presentes da Leandra 🎀</h1>
+
+<ul id="listaPresentes"></ul>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, onValue, update } 
+from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyNwfYFxyRlOshWP6P8vjM-YqKPNzBOjk",
+  authDomain: "lista-de-presentes-2.firebaseapp.com",
+  databaseURL: "https://lista-de-presentes-2-default-rtdb.firebaseio.com",
+  projectId: "lista-de-presentes-2",
+  storageBucket: "lista-de-presentes-2.firebasestorage.app",
+  messagingSenderId: "269891050131",
+  appId: "1:269891050131:web:4f5baf98c39d0d1e538b66",
+  measurementId: "G-3ZH3KDFFRD"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const listaRef = ref(db, "presentes");
+
+onValue(listaRef,(snapshot)=>{
+    let dados = snapshot.val();
+    let html = "";
+
+    for(let id in dados){
+        let item = dados[id];
+
+        html += `
+        <li>
+            <span>
+            <b>${item.nome}</b><br>
+            ${item.reservado ? "<span class='reservado'>Reservado por: "+item.por+"</span>" : "Disponível"}
+            </span>
+
+            ${!item.reservado ?
+                `<button onclick="reservar('${id}')">Reservar</button>`
+            :
+                `<button disabled>Reservado</button>`
+            }
+        </li>
+        `;
+    }
+
+    document.getElementById("listaPresentes").innerHTML = html;
+});
+
+window.reservar = function(id){
+    let nome = prompt("Digite seu nome:");
+    if(!nome) return;
+
+    update(ref(db,"presentes/"+id),{
+        reservado:true,
+        por:nome
+    });
+}
+
+</script>
+
+</body>
+</html>
